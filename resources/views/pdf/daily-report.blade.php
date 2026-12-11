@@ -116,6 +116,19 @@
             </tr>
         </table>
 
+        {{-- ─── CHANGEMENTS DE STATUT ──────────────── --}}
+        <div class="section-title">{{ __('daily_report.status_changes') }} <span>— {{ __('daily_report.status_changes_hint') }}</span></div>
+        <table class="backlog-table">
+            <tr>
+                @foreach(['open', 'in_progress', 'pending', 'resolved', 'closed'] as $st)
+                    <td style="width:20%">
+                        <div class="backlog-label">→ {{ __('tickets.status.'.$st) }}</div>
+                        <div class="backlog-value">{{ $summary['changed_to_'.$st] ?? 0 }}</div>
+                    </td>
+                @endforeach
+            </tr>
+        </table>
+
         {{-- ─── TICKETS A RISQUE ───────────────────── --}}
         @php $riskCount = $atRisk['overdue']->count() + $atRisk['due_soon']->count(); @endphp
         @if($riskCount > 0)

@@ -30,6 +30,11 @@ return [
     'in_progress' => 'In Progress',
     'pending' => 'Pending',
 
+    // Status changes
+    'status_changes' => 'Status changes (day)',
+    'status_changes_hint' => 'Number of transitions to each status during the day.',
+    'status_changes_unit' => 'changes',
+
     // At risk
     'at_risk' => 'At-risk tickets',
     'at_risk_empty' => 'No at-risk tickets for this date.',

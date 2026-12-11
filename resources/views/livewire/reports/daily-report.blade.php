@@ -268,6 +268,45 @@
     </section>
 
     {{-- ════════════════════════════════════════════════════════════════
+         CHANGEMENTS DE STATUT DU JOUR
+         ════════════════════════════════════════════════════════════════ --}}
+    @php
+        $statusChangeDots = [
+            'open' => 'bg-blue-500',
+            'in_progress' => 'bg-amber-400',
+            'pending' => 'bg-slate-300',
+            'resolved' => 'bg-emerald-500',
+            'closed' => 'bg-slate-600',
+        ];
+        $statusChangesTotal = 0;
+        foreach (array_keys($statusChangeDots) as $st) {
+            $statusChangesTotal += (int) ($summary['changed_to_'.$st] ?? 0);
+        }
+    @endphp
+    <section class="rounded-xl sm:rounded-2xl border border-slate-100 bg-white p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-1">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <iconify-icon icon="solar:transfer-horizontal-bold-duotone" width="18" class="text-[var(--accent)]"></iconify-icon>
+                {{ __('daily_report.status_changes') }}
+            </h2>
+            <span class="text-xs font-semibold text-slate-400 tabular-nums">{{ $statusChangesTotal }} {{ __('daily_report.status_changes_unit') }}</span>
+        </div>
+        <p class="text-xs text-slate-400 mb-4">{{ __('daily_report.status_changes_hint') }}</p>
+
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-4">
+            @foreach($statusChangeDots as $st => $dot)
+                <div class="flex items-center gap-3">
+                    <span class="h-3 w-3 rounded-full {{ $dot }} shrink-0"></span>
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">→ {{ __('tickets.status.'.$st) }}</p>
+                        <p class="text-lg font-extrabold text-slate-900 tabular-nums leading-tight">{{ $summary['changed_to_'.$st] ?? 0 }}</p>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- ════════════════════════════════════════════════════════════════
          TICKETS A RISQUE
          ════════════════════════════════════════════════════════════════ --}}
     <section>

@@ -170,6 +170,11 @@ class DailyReport extends Component
             'backlog_open' => 0,
             'backlog_in_progress' => 0,
             'backlog_pending' => 0,
+            'changed_to_open' => 0,
+            'changed_to_in_progress' => 0,
+            'changed_to_pending' => 0,
+            'changed_to_resolved' => 0,
+            'changed_to_closed' => 0,
             'avg_first_response_seconds' => null,
             'avg_resolution_seconds' => null,
         ];
@@ -216,6 +221,16 @@ class DailyReport extends Component
             ->selectRaw("count(*) filter (where status = 'pending') as pending_count")
             ->first();
 
+        // Status changes made on this day, counted per target status (from timeline system messages)
+        $statusChanges = DB::table('ticket_messages as tm')
+            ->whereIn('tm.ticket_id', (clone $base)->select('tickets.id'))
+            ->where('tm.type', 'system')
+            ->whereRaw("tm.meta->>'action' = 'status_changed'")
+            ->whereBetween('tm.created_at', [$start, $end])
+            ->selectRaw("tm.meta->>'new' as new_status, count(*) as c")
+            ->groupByRaw("tm.meta->>'new'")
+            ->pluck('c', 'new_status');
+
         // Average first response time — tickets whose first agent response fell on this day
         $avgFirstResponse = (clone $base)
             ->whereExists(function ($sub) use ($start, $end) {
@@ -260,6 +275,11 @@ class DailyReport extends Component
             'backlog_open' => (int) ($backlog?->open_count ?? 0),
             'backlog_in_progress' => (int) ($backlog?->in_progress_count ?? 0),
             'backlog_pending' => (int) ($backlog?->pending_count ?? 0),
+            'changed_to_open' => (int) ($statusChanges['open'] ?? 0),
+            'changed_to_in_progress' => (int) ($statusChanges['in_progress'] ?? 0),
+            'changed_to_pending' => (int) ($statusChanges['pending'] ?? 0),
+            'changed_to_resolved' => (int) ($statusChanges['resolved'] ?? 0),
+            'changed_to_closed' => (int) ($statusChanges['closed'] ?? 0),
             'avg_first_response_seconds' => $avgFirstResponse ? (float) $avgFirstResponse : null,
             'avg_resolution_seconds' => $avgResolution ? (float) $avgResolution : null,
         ];
@@ -482,6 +502,9 @@ class DailyReport extends Component
             fputcsv($handle, [__('daily_report.backlog').' - '.__('daily_report.open'), $summary['backlog_open']], ';');
             fputcsv($handle, [__('daily_report.backlog').' - '.__('daily_report.in_progress'), $summary['backlog_in_progress']], ';');
             fputcsv($handle, [__('daily_report.backlog').' - '.__('daily_report.pending'), $summary['backlog_pending']], ';');
+            foreach (['open', 'in_progress', 'pending', 'resolved', 'closed'] as $status) {
+                fputcsv($handle, [__('daily_report.status_changes').' → '.__('tickets.status.'.$status), $summary['changed_to_'.$status] ?? 0], ';');
+            }
             fputcsv($handle, [], ';');
 
             // Section 2: At-risk tickets

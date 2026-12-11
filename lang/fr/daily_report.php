@@ -30,6 +30,11 @@ return [
     'in_progress' => 'En cours',
     'pending' => 'En attente',
 
+    // Status changes
+    'status_changes' => 'Changements de statut (jour)',
+    'status_changes_hint' => 'Nombre de passages vers chaque statut sur la journée.',
+    'status_changes_unit' => 'changements',
+
     // At risk
     'at_risk' => 'Tickets à risque',
     'at_risk_empty' => 'Aucun ticket à risque pour cette date.',
