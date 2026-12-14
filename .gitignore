@@ -26,3 +26,10 @@ Homestead.yaml
 Thumbs.db
 
 docs/ui
+
+# Données locales Docker et copies de travail (ne jamais commiter)
+/postgres-data/
+/redis-data/
+/gowa-storage/
+/docs/taches/
+/nul
